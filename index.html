@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CineAsync Resiliente</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero__content">
+        <p class="hero__label">Plataforma cinematográfica asíncrona</p>
+        <h1>CineAsync Resiliente</h1>
+        <p>
+          Catálogo modular con servicios concurrentes, fallbacks controlados y
+          caché privado por clausuras.
+        </p>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="control-panel" aria-labelledby="controls-title">
+        <div>
+          <p class="section-label">Servicios</p>
+          <h2 id="controls-title">Centro de control</h2>
+        </div>
+
+        <div class="toggles" aria-label="Simulación de fallos">
+          <label class="toggle">
+            <input id="forceReviewsFailure" type="checkbox" />
+            <span>Forzar fallo de Reseñas</span>
+          </label>
+          <label class="toggle">
+            <input id="forceAdsFailure" type="checkbox" />
+            <span>Forzar fallo de Anuncios</span>
+          </label>
+        </div>
+
+        <button id="reloadButton" class="button" type="button">
+          Recargar servicios
+        </button>
+      </section>
+
+      <section class="status-grid" aria-label="Estado de servicios">
+        <article class="status-card" data-service-status="catalog">
+          <span class="status-dot status-dot--loading"></span>
+          <div>
+            <h3>Catálogo</h3>
+            <p id="catalogStatus">Pendiente</p>
+          </div>
+        </article>
+        <article class="status-card" data-service-status="reviews">
+          <span class="status-dot status-dot--loading"></span>
+          <div>
+            <h3>Reseñas</h3>
+            <p id="reviewsStatus">Pendiente</p>
+          </div>
+        </article>
+        <article class="status-card" data-service-status="ads">
+          <span class="status-dot status-dot--loading"></span>
+          <div>
+            <h3>Anuncios</h3>
+            <p id="adsStatus">Pendiente</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="notice" aria-live="polite">
+        <p id="loadMessage">Preparado para cargar servicios.</p>
+        <p id="cacheMessage">Caché sin consultas todavía.</p>
+      </section>
+
+      <section id="adSection" class="ad-section" aria-label="Anuncio promocional" hidden>
+        <p class="section-label">Promoción</p>
+        <h2 id="adTitle"></h2>
+        <p id="adDescription"></p>
+        <strong id="adCode"></strong>
+      </section>
+
+      <section class="catalog-section" aria-labelledby="catalog-title">
+        <div class="catalog-heading">
+          <div>
+            <p class="section-label">Catálogo</p>
+            <h2 id="catalog-title">Películas disponibles</h2>
+          </div>
+          <div id="genreFilters" class="filters" aria-label="Filtros por genero"></div>
+        </div>
+
+        <div id="catalogError" class="error-message" role="status" hidden></div>
+        <div id="movieCatalog" class="movie-grid" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
