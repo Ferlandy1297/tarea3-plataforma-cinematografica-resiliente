@@ -1,0 +1,14 @@
+{
+  "name": "tarea-3-plataforma-cinematografica-resiliente",
+  "version": "1.0.0",
+  "description": "Migración arquitectónica de CineAsync Resiliente a TypeScript",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}

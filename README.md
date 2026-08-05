@@ -3,10 +3,11 @@
 ## Descripción
 
 CineAsync Resiliente es una plataforma cinematográfica construida con HTML5,
-CSS3 y JavaScript moderno. La aplicación muestra un catálogo de películas,
-calificaciones de usuarios, filtros por género y un anuncio promocional. La
-carga se realiza con servicios backend simulados y una arquitectura modular
-basada en ECMAScript Modules.
+CSS3, módulos ES y TypeScript estricto. El proyecto evolucionó desde una versión
+funcional en JavaScript hacia una arquitectura por capas con DTOs, mappers y
+entidades limpias, conservando el catálogo de películas, filtros por género,
+servicios concurrentes, fallbacks visuales, caché privado por clausuras y
+protección contra estados de carrera.
 
 La aplicación está preparada para continuar funcionando cuando fallan servicios
 secundarios como Reseñas o Anuncios. El Catálogo es el servicio crítico.
@@ -15,63 +16,89 @@ secundarios como Reseñas o Anuncios. El Catálogo es el servicio crítico.
 
 - HTML5 semántico.
 - CSS3 responsive.
-- JavaScript moderno.
+- TypeScript con configuración estricta.
 - ECMAScript Modules con `import` y `export`.
 - Promesas, `async` / `await` y `setTimeout`.
 - `Promise.allSettled`.
-- Manipulación segura del DOM con `createElement`, `textContent`,
-  `append`, `replaceChildren` y `DocumentFragment`.
+- DTOs para respuestas crudas de servicios.
+- Mappers puros para saneamiento y adaptación.
+- Entidades tipadas para estado y renderizado.
+- Manipulación segura del DOM con validación de elementos requeridos.
+
+## Configuración TypeScript
+
+El archivo `tsconfig.json` usa una configuración estricta para navegador:
+
+- `strict: true`
+- `noImplicitAny: true`
+- `noEmitOnError: true`
+- `noUncheckedIndexedAccess: true`
+- `exactOptionalPropertyTypes: true`
+- `rootDir: ./src`
+- `outDir: ./dist`
+
+No se usan `any`, `@ts-ignore`, `@ts-nocheck` ni reglas estrictas desactivadas.
+
+## Arquitectura por capas
+
+El flujo principal es:
+
+```text
+Servicio -> DTO -> Mapper -> Entidad -> UI
+```
+
+Los servicios retornan DTOs potencialmente inseguros:
+
+- `MovieDto`
+- `ReviewDto`
+- `AdDto`
+
+Los mappers convierten esos DTOs a entidades limpias:
+
+- `Movie`
+- `Review`
+- `PromotionalAd`
+
+Los mappers son funciones puras: no modifican los objetos originales, no acceden
+al DOM y no dependen de variables globales. Además limpian espacios, validan
+números, evitan `NaN`, limitan calificaciones entre 0 y 5, validan IDs positivos
+y proporcionan textos seguros cuando faltan datos.
 
 ## Promise.allSettled
 
-La carga principal se coordina desde `js/core/orchestrator.js` usando:
+La carga principal se coordina desde `src/core/orchestrator.ts` usando
+`Promise.allSettled` para ejecutar en paralelo:
 
-```javascript
-const results = await Promise.allSettled([
-  fetchMovieCatalog(),
-  fetchUserReviews(),
-  fetchPromotionalAds()
-]);
-```
+- `fetchMovieCatalog()`
+- `fetchUserReviews()`
+- `fetchPromotionalAds()`
 
-`Promise.allSettled` permite esperar los tres servicios concurrentes sin
-detener toda la carga cuando uno falla. Cada resultado se revisa por separado
-con `result.status === "fulfilled"` o `result.status === "rejected"`.
+Cada resultado se maneja por separado como `fulfilled` o `rejected`. Si fallan
+Reseñas o Anuncios, el catálogo continúa visible y los filtros siguen
+funcionando. Si falla el Catálogo, la interfaz muestra un error claro y no
+intenta renderizar películas inexistentes.
 
-Por eso, si fallan Reseñas o Anuncios, el catálogo continúa visible y los
-filtros siguen funcionando. Si falla el Catálogo, la interfaz muestra un error
-claro y no intenta renderizar películas inexistentes.
+El orquestador conserva los mensajes de consola, `console.table`,
+`console.error` y la medición de tiempo.
 
 ## Caché mediante clausuras
 
-El archivo `js/cache/movieFilterCache.js` exporta la función constructora:
+El archivo `src/cache/movie-filter.cache.ts` exporta `createMovieFilterCache()`.
+Dentro de esa función existe un `Record<string, Movie[]>` privado que no se
+expone en `window`, no es global y no se exporta.
 
-```javascript
-createMovieFilterCache()
-```
-
-Dentro de esa funcion existe una variable privada:
-
-```javascript
-const cache = {};
-```
-
-Esa variable no está en `window`, no es global y no se exporta. Solo puede ser
-usada por el método asíncrono `filterByGenre(movies, genre)`, gracias a la
-clausura.
-
-La primera consulta de un genero espera una promesa simulada de 700 a 1000 ms y
-guarda el resultado. La segunda consulta del mismo genero retorna desde el cache
+La primera consulta de un género espera una promesa simulada de 700 a 1000 ms y
+guarda el resultado. La segunda consulta del mismo género retorna desde el caché
 privado sin repetir la espera.
 
-## Proteccion contra estados de carrera
+## Protección contra estados de carrera
 
-`js/main.js` usa identificadores incrementales:
+`src/main.ts` usa identificadores incrementales:
 
 - `reloadRequestId` para la recarga general de servicios.
-- `filterRequestId` para filtros por genero.
+- `filterRequestId` para filtros por género.
 
-Cuando una respuesta antigua llega despues de una interaccion mas reciente, se
+Cuando una respuesta antigua llega después de una interacción más reciente, se
 ignora y se registra en consola:
 
 ```text
@@ -87,40 +114,89 @@ Esto evita que una respuesta atrasada sobrescriba el DOM con datos obsoletos.
 ├── index.html
 ├── README.md
 ├── GUIÓN-SCREENCAST.md
+├── package.json
+├── package-lock.json
+├── tsconfig.json
 ├── css/
 │   └── styles.css
-└── js/
-    ├── main.js
-    ├── data/
-    │   └── movies.js
-    ├── services/
-    │   ├── movieService.js
-    │   ├── reviewService.js
-    │   └── adService.js
-    ├── core/
-    │   └── orchestrator.js
-    ├── cache/
-    │   └── movieFilterCache.js
-    ├── ui/
-    │   └── render.js
-    └── utils/
-        └── async.js
+├── src/
+│   ├── main.ts
+│   ├── cache/
+│   │   └── movie-filter.cache.ts
+│   ├── core/
+│   │   └── cinema.orchestrator.ts
+│   ├── data/
+│   │   └── movies.ts
+│   ├── dtos/
+│   │   ├── movie.dto.ts
+│   │   ├── review.dto.ts
+│   │   └── ad.dto.ts
+│   ├── entities/
+│   │   ├── movie.entity.ts
+│   │   ├── review.entity.ts
+│   │   └── ad.entity.ts
+│   ├── mappers/
+│   │   ├── movie.mapper.ts
+│   │   ├── review.mapper.ts
+│   │   ├── ad.mapper.ts
+│   │   └── sanitize.ts
+│   ├── services/
+│   │   ├── movie.service.ts
+│   │   ├── review.service.ts
+│   │   └── ad.service.ts
+│   ├── ui/
+│   │   └── render.ts
+│   └── utils/
+│       └── async.ts
+└── dist/
+    └── archivos JavaScript generados por TypeScript
 ```
 
-## Ejecucion con Live Server
+La carpeta `dist/` se mantiene porque `index.html` carga
+`./dist/main.js` durante la demostración.
+
+## Comandos
+
+Instalar dependencias:
+
+```bash
+npm install
+```
+
+Verificar TypeScript sin emitir archivos:
+
+```bash
+npm run check
+```
+
+Compilar a `dist/`:
+
+```bash
+npm run build
+```
+
+Validar directamente con el compilador:
+
+```bash
+npx tsc
+```
+
+## Ejecución con Live Server
 
 1. Abrir la carpeta del proyecto en Visual Studio Code.
-2. Instalar la extension Live Server si no esta instalada.
-3. Hacer clic derecho sobre `index.html`.
-4. Seleccionar `Open with Live Server`.
-5. Abrir DevTools para observar la consola.
+2. Instalar la extensión Live Server si no está instalada.
+3. Ejecutar `npm install`.
+4. Ejecutar `npm run build`.
+5. Hacer clic derecho sobre `index.html`.
+6. Seleccionar `Open with Live Server`.
+7. Abrir DevTools para observar la consola.
 
-Los modulos ESM no deben ejecutarse abriendo `index.html` directamente con
+Los módulos ESM no deben ejecutarse abriendo `index.html` directamente con
 `file://`, porque el navegador puede bloquear las importaciones entre archivos.
 
-## Ejecucion alternativa con Python
+## Ejecución alternativa con Python
 
-Desde la raiz del proyecto:
+Desde la raíz del proyecto:
 
 ```bash
 python -m http.server 5500
@@ -134,7 +210,7 @@ http://localhost:5500
 
 ## Forzar un fallo
 
-1. Abrir la aplicacion en el navegador.
+1. Abrir la aplicación en el navegador.
 2. Marcar `Forzar fallo de Reseñas` o `Forzar fallo de Anuncios`.
 3. Presionar `Recargar servicios`.
 4. Verificar que el estado del servicio cambie a fallido.
@@ -142,11 +218,11 @@ http://localhost:5500
 6. Revisar en consola el `console.error` con el error simulado HTTP 503.
 
 Si fallan Reseñas, las tarjetas muestran `Sin reseñas`. Si falla Anuncios, la
-seccion promocional se oculta.
+sección promocional se oculta.
 
-## Comprobar el cache
+## Comprobar el caché
 
-1. Cargar la aplicacion.
+1. Cargar la aplicación.
 2. Hacer clic en un género, por ejemplo `Acción`.
 3. La interfaz muestra `Resultado obtenido mediante promesa`.
 4. La consola muestra:
@@ -155,7 +231,7 @@ seccion promocional se oculta.
 [PROMESA] Simulando consulta asíncrona para: Acción
 ```
 
-5. Hacer clic en otro genero.
+5. Hacer clic en otro género.
 6. Volver a hacer clic en `Acción`.
 7. La interfaz muestra `Resultado obtenido desde el cache privado`.
 8. La consola muestra:
@@ -164,34 +240,22 @@ seccion promocional se oculta.
 [CACHÉ] Resultado reutilizado para: Acción
 ```
 
-## Comprobar Promise.allSettled
+## Procedimiento para demostrar cero errores
 
-Abrir `js/core/orchestrator.js` y ubicar la funcion `loadCinemaServices`.
-Alli se ejecutan simultaneamente:
-
-- `fetchMovieCatalog()`
-- `fetchUserReviews()`
-- `fetchPromotionalAds()`
-
-La consola muestra un grupo de carga, el tiempo total y una tabla con el estado
-`fulfilled` o `rejected` de cada servicio.
-
-## Comandos sugeridos para subir a GitHub
+Ejecutar desde la raíz del proyecto:
 
 ```bash
-git init
-git add .
-git commit -m "Implementa plataforma cinematográfica asíncrona resiliente"
-git branch -M main
-git remote add origin https://github.com/USUARIO/NOMBRE-REPOSITORIO.git
-git push -u origin main
+node -v
+npm -v
+npm install
+npm run check
+npm run build
+npx tsc
 ```
 
-Si el repositorio ya existe localmente, usar:
+Los comandos `npm run check`, `npm run build` y `npx tsc` deben finalizar sin
+errores de TypeScript. Después, confirmar que `index.html` contiene:
 
-```bash
-git status
-git add .
-git commit -m "Implementa arquitectura ESM y servicios resilientes"
-git push
+```html
+<script type="module" src="./dist/main.js"></script>
 ```

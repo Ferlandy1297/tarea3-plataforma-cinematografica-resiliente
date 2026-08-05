@@ -31,8 +31,8 @@ Abrir `js/main.js`.
 
 Codigo a senalar:
 
-- Imports desde `./cache/movieFilterCache.js`.
-- Imports desde `./core/orchestrator.js`.
+- Imports desde `./cache/movie-filter.cache.js`.
+- Imports desde `./core/cinema.orchestrator.js`.
 - Imports desde `./ui/render.js`.
 
 Abrir tambien `index.html`.
@@ -51,7 +51,7 @@ orquestacion, cache, renderizado y controlador principal."
 
 ## 1:10 a 2:00 - Promise.allSettled
 
-Abrir `js/core/orchestrator.js`.
+Abrir `dist/core/cinema.orchestrator.js`.
 
 Codigo a senalar:
 
@@ -94,8 +94,8 @@ Acción:
 
 Archivo a senalar:
 
-- `js/services/reviewService.js`.
-- `js/services/adService.js`.
+- `dist/services/review.service.js`.
+- `dist/services/ad.service.js`.
 
 Codigo a senalar:
 
@@ -116,7 +116,7 @@ controladas."
 
 ## 2:50 a 3:50 - Caché mediante clausuras
 
-Abrir `js/cache/movieFilterCache.js`.
+Abrir `dist/cache/movie-filter.cache.js`.
 
 Codigo a senalar:
 
