@@ -1,10 +1,14 @@
 import { createMovieFilterCache } from "./cache/movie-filter.cache.js";
 import type { FilterResult } from "./cache/movie-filter.cache.js";
+import { createCatalogRegistry } from "./core/catalog.registry.js";
+import type { CatalogRegistry } from "./core/catalog.registry.js";
 import { loadCinemaServices } from "./core/cinema.orchestrator.js";
 import type { CinemaServiceResults } from "./core/cinema.orchestrator.js";
 import type { PromotionalAd } from "./entities/ad.entity.js";
+import type { Documentary } from "./entities/documentary.entity.js";
 import type { Movie } from "./entities/movie.entity.js";
 import type { Review } from "./entities/review.entity.js";
+import type { Series } from "./entities/series.entity.js";
 import {
   renderAd,
   renderCatalogError,
@@ -50,6 +54,7 @@ interface AppElements {
 
 interface AppState {
   movies: Movie[];
+  catalogRegistry: CatalogRegistry | null;
   reviewsByMovieId: Map<number, Review>;
   activeGenre: string;
   reloadRequestId: number;
@@ -103,6 +108,7 @@ const elements: AppElements = {
 const filterCache = createMovieFilterCache();
 const state: AppState = {
   movies: [],
+  catalogRegistry: null,
   reviewsByMovieId: new Map<number, Review>(),
   activeGenre: "Todos",
   reloadRequestId: 0,
@@ -111,6 +117,53 @@ const state: AppState = {
 
 function getGenres(movies: readonly Movie[]): string[] {
   return ["Todos", ...new Set(movies.map((movie: Movie) => movie.genre))];
+}
+
+function logGenericRepositoryDemo(registry: CatalogRegistry): void {
+  const completedSeries: Series[] = registry.series.findBy("status", "completed");
+  const scienceDocumentaries: Documentary[] = registry.documentaries.findBy("genre", "Ciencia");
+  const recentMovies: Movie[] = registry.movies.filter((movie: Readonly<Movie>) => movie.year >= 2023);
+  const firstSeries = registry.series.getAll()[0];
+  const updatedSeries: Series | undefined =
+    firstSeries === undefined
+      ? undefined
+      : registry.series.update(firstSeries.id, {
+          status: "completed"
+        });
+  const movieSummaries = registry.movies.select(["id", "title", "genre"] as const);
+
+  console.group("Repositorio genérico de contenidos");
+  console.table([
+    {
+      metrica: "Total de peliculas",
+      valor: registry.movies.size
+    },
+    {
+      metrica: "Total de series",
+      valor: registry.series.size
+    },
+    {
+      metrica: "Total de documentales",
+      valor: registry.documentaries.size
+    },
+    {
+      metrica: "Peliculas recientes",
+      valor: recentMovies.length
+    },
+    {
+      metrica: "Series completadas",
+      valor: completedSeries.length
+    },
+    {
+      metrica: "Documentales de ciencia",
+      valor: scienceDocumentaries.length
+    }
+  ]);
+  console.table(completedSeries);
+  console.table(scienceDocumentaries);
+  console.table(updatedSeries === undefined ? [] : [updatedSeries]);
+  console.table(movieSummaries);
+  console.groupEnd();
 }
 
 function setAllServicesLoading(): void {
@@ -201,6 +254,7 @@ async function reloadServices(): Promise<void> {
 
   if (results.catalog.status === "rejected") {
     state.movies = [];
+    state.catalogRegistry = null;
     state.reviewsByMovieId = new Map<number, Review>();
     elements.movieCatalog.replaceChildren();
     elements.genreFilters.replaceChildren();
@@ -214,7 +268,9 @@ async function reloadServices(): Promise<void> {
     return;
   }
 
-  state.movies = results.catalog.value;
+  state.catalogRegistry = createCatalogRegistry(results.catalog.value);
+  logGenericRepositoryDemo(state.catalogRegistry);
+  state.movies = state.catalogRegistry.movies.getAll();
   state.reviewsByMovieId =
     results.reviews.status === "fulfilled"
       ? new Map<number, Review>(

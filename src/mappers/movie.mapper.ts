@@ -1,10 +1,15 @@
-import type { MovieDto } from "../dtos/movie.dto.js";
+import type { MovieApiPayload } from "../dtos/movie.dto.js";
 import type { Movie } from "../entities/movie.entity.js";
 import { sanitizeNumber, sanitizePositiveId, sanitizeText } from "./sanitize.js";
 
-export function mapMovieDtoToEntity(dto: MovieDto): Movie {
+export function mapMovieDtoToEntity(
+  payload: MovieApiPayload | null | undefined,
+  fallbackId = 1
+): Movie {
+  const dto: MovieApiPayload = payload ?? {};
+
   return {
-    id: sanitizePositiveId(dto.id, 1),
+    id: sanitizePositiveId(dto.id, fallbackId),
     title: sanitizeText(dto.title, "Pelicula sin titulo"),
     genre: sanitizeText(dto.genre, "Sin genero"),
     year: Math.trunc(sanitizeNumber(dto.year, new Date().getFullYear())),
@@ -14,6 +19,10 @@ export function mapMovieDtoToEntity(dto: MovieDto): Movie {
   };
 }
 
-export function mapMovieDtosToEntities(dtos: readonly MovieDto[]): Movie[] {
-  return dtos.map((dto: MovieDto) => mapMovieDtoToEntity(dto));
+export function mapMovieDtosToEntities(
+  payloads: readonly (MovieApiPayload | null | undefined)[]
+): Movie[] {
+  return payloads.map((payload: MovieApiPayload | null | undefined, index: number) =>
+    mapMovieDtoToEntity(payload, index + 1)
+  );
 }

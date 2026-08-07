@@ -259,3 +259,143 @@ errores de TypeScript. Después, confirmar que `index.html` contiene:
 ```html
 <script type="module" src="./dist/main.js"></script>
 ```
+
+## Tarea 4: Repositorio genérico de datos
+
+La Tarea 4 agrega una arquitectura de repositorio genérico para administrar
+contenidos cinematográficos con una sola clase reutilizable:
+
+```ts
+export class DataCatalogManager<T extends { id: string | number }>
+```
+
+El repositorio se encuentra en `src/repositories/data-catalog.manager.ts` y usa
+un `Map<T["id"], T>` privado. La política definida para `add` es reemplazar de
+forma explícita el registro completo cuando llega otro elemento con el mismo
+`id`.
+
+La misma clase se instancia para:
+
+- `DataCatalogManager<Movie>`
+- `DataCatalogManager<Series>`
+- `DataCatalogManager<Documentary>`
+
+No se agregaron repositorios especializados por entidad.
+
+## Utility Types empleados
+
+Los tipos reutilizables están en `src/types/catalog.types.ts`:
+
+```ts
+export type CatalogUpdate<T extends { id: string | number }> =
+  Partial<Omit<T, "id">>;
+
+export type CatalogIdentity<T extends { id: string | number }> =
+  Pick<T, "id">;
+
+export type CatalogProjection<T, K extends keyof T> =
+  Pick<T, K>;
+```
+
+Uso concreto:
+
+- `Partial<T>` modela payloads incompletos como `MovieApiPayload`,
+  `SeriesApiPayload` y `DocumentaryApiPayload`.
+- `Omit<T, "id">` evita que `update` modifique identificadores.
+- `Pick<T, K>` permite proyecciones tipadas mediante `select`.
+- `Partial<Omit<T, "id">>` define actualizaciones parciales seguras en
+  `CatalogUpdate<T>`.
+
+## Movie, Series y Documentary
+
+Las entidades de catálogo comparten el contrato base `CatalogContent`:
+
+```ts
+export interface CatalogContent {
+  id: string | number;
+  title: string;
+  genre: string;
+  year: number;
+}
+```
+
+`Movie`, `Series` y `Documentary` extienden ese contrato y son administradas por
+`DataCatalogManager<T>`.
+
+## Flujo DTO a UI
+
+El flujo actualizado es:
+
+```text
+DTO parcial o payload crudo
+        ↓
+Mapper y saneamiento
+        ↓
+Entidad completa
+        ↓
+DataCatalogManager<T>
+        ↓
+Estado de aplicación
+        ↓
+Renderizado de interfaz
+```
+
+`src/main.ts` conserva el caché privado, filtros por género, protección contra
+estados de carrera, fallbacks y carga concurrente previa. Después de obtener las
+películas saneadas desde el orquestador, crea el `CatalogRegistry` y usa
+`registry.movies.getAll()` para alimentar la interfaz.
+
+## Estructura nueva de carpetas y archivos
+
+```text
+src/
+├── core/
+│   └── catalog.registry.ts
+├── data/
+│   ├── documentaries.ts
+│   └── series.ts
+├── dtos/
+│   ├── documentary.dto.ts
+│   └── series.dto.ts
+├── entities/
+│   ├── catalog-content.entity.ts
+│   ├── documentary.entity.ts
+│   └── series.entity.ts
+├── mappers/
+│   ├── documentary.mapper.ts
+│   └── series.mapper.ts
+├── repositories/
+│   └── data-catalog.manager.ts
+└── types/
+    └── catalog.types.ts
+
+docs/
+└── reporte-tecnico-tarea-4.md
+```
+
+## Comandos de validación de Tarea 4
+
+En PowerShell, desde la raíz del proyecto:
+
+```powershell
+npm run check
+npm run build
+npx.cmd tsc
+$LASTEXITCODE
+```
+
+Si aparece el problema de comillas en `PATH`, limpiar solamente la sesión actual:
+
+```powershell
+$env:Path = $env:Path.Replace('"', '')
+```
+
+Después repetir los comandos.
+
+## Fuente para PDF
+
+`docs/reporte-tecnico-tarea-4.md` es la fuente técnica preparada para convertir
+posteriormente a PDF. Incluye portada textual, matriz `interface` frente a
+`type`, matriz de utility types, diagrama Mermaid, diagrama ASCII, explicación
+de payloads corruptos y el marcador para insertar la captura real de
+`npx.cmd tsc` con código de salida `0`.

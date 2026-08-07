@@ -1,4 +1,6 @@
-export interface Movie {
+import type { CatalogContent } from "./catalog-content.entity.js";
+
+export interface Movie extends CatalogContent {
   id: number;
   title: string;
   genre: string;

@@ -1,7 +1,8 @@
 import { sanitizeNumber, sanitizePositiveId, sanitizeText } from "./sanitize.js";
-export function mapMovieDtoToEntity(dto) {
+export function mapMovieDtoToEntity(payload, fallbackId = 1) {
+    const dto = payload ?? {};
     return {
-        id: sanitizePositiveId(dto.id, 1),
+        id: sanitizePositiveId(dto.id, fallbackId),
         title: sanitizeText(dto.title, "Pelicula sin titulo"),
         genre: sanitizeText(dto.genre, "Sin genero"),
         year: Math.trunc(sanitizeNumber(dto.year, new Date().getFullYear())),
@@ -10,7 +11,7 @@ export function mapMovieDtoToEntity(dto) {
         description: sanitizeText(dto.description, "Descripcion no disponible")
     };
 }
-export function mapMovieDtosToEntities(dtos) {
-    return dtos.map((dto) => mapMovieDtoToEntity(dto));
+export function mapMovieDtosToEntities(payloads) {
+    return payloads.map((payload, index) => mapMovieDtoToEntity(payload, index + 1));
 }
 //# sourceMappingURL=movie.mapper.js.map

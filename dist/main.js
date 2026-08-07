@@ -1,4 +1,5 @@
 import { createMovieFilterCache } from "./cache/movie-filter.cache.js";
+import { createCatalogRegistry } from "./core/catalog.registry.js";
 import { loadCinemaServices } from "./core/cinema.orchestrator.js";
 import { renderAd, renderCatalogError, renderGenreFilters, renderMovies, setLoadingState, setServiceStatus } from "./ui/render.js";
 function getRequiredElement(selector, constructor) {
@@ -38,6 +39,7 @@ const elements = {
 const filterCache = createMovieFilterCache();
 const state = {
     movies: [],
+    catalogRegistry: null,
     reviewsByMovieId: new Map(),
     activeGenre: "Todos",
     reloadRequestId: 0,
@@ -45,6 +47,50 @@ const state = {
 };
 function getGenres(movies) {
     return ["Todos", ...new Set(movies.map((movie) => movie.genre))];
+}
+function logGenericRepositoryDemo(registry) {
+    const completedSeries = registry.series.findBy("status", "completed");
+    const scienceDocumentaries = registry.documentaries.findBy("genre", "Ciencia");
+    const recentMovies = registry.movies.filter((movie) => movie.year >= 2023);
+    const firstSeries = registry.series.getAll()[0];
+    const updatedSeries = firstSeries === undefined
+        ? undefined
+        : registry.series.update(firstSeries.id, {
+            status: "completed"
+        });
+    const movieSummaries = registry.movies.select(["id", "title", "genre"]);
+    console.group("Repositorio genérico de contenidos");
+    console.table([
+        {
+            metrica: "Total de peliculas",
+            valor: registry.movies.size
+        },
+        {
+            metrica: "Total de series",
+            valor: registry.series.size
+        },
+        {
+            metrica: "Total de documentales",
+            valor: registry.documentaries.size
+        },
+        {
+            metrica: "Peliculas recientes",
+            valor: recentMovies.length
+        },
+        {
+            metrica: "Series completadas",
+            valor: completedSeries.length
+        },
+        {
+            metrica: "Documentales de ciencia",
+            valor: scienceDocumentaries.length
+        }
+    ]);
+    console.table(completedSeries);
+    console.table(scienceDocumentaries);
+    console.table(updatedSeries === undefined ? [] : [updatedSeries]);
+    console.table(movieSummaries);
+    console.groupEnd();
 }
 function setAllServicesLoading() {
     setServiceStatus(elements.statusCards.catalog, elements.statusTexts.catalog, "loading", "Cargando");
@@ -97,6 +143,7 @@ async function reloadServices() {
     updateServiceStatus("ads", results.ads, "Correcto", "Fallido: anuncio oculto");
     if (results.catalog.status === "rejected") {
         state.movies = [];
+        state.catalogRegistry = null;
         state.reviewsByMovieId = new Map();
         elements.movieCatalog.replaceChildren();
         elements.genreFilters.replaceChildren();
@@ -106,7 +153,9 @@ async function reloadServices() {
             "Catálogo no disponible. La interfaz permanece estable.";
         return;
     }
-    state.movies = results.catalog.value;
+    state.catalogRegistry = createCatalogRegistry(results.catalog.value);
+    logGenericRepositoryDemo(state.catalogRegistry);
+    state.movies = state.catalogRegistry.movies.getAll();
     state.reviewsByMovieId =
         results.reviews.status === "fulfilled"
             ? new Map(results.reviews.value.map((review) => [

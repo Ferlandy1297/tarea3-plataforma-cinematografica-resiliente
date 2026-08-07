@@ -7,3 +7,5 @@ export interface MovieDto {
   director: unknown;
   description: unknown;
 }
+
+export type MovieApiPayload = Partial<MovieDto>;
