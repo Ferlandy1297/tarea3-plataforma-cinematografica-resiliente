@@ -1,0 +1,5 @@
+* 8a91590 (HEAD -> develop, feature/autenticacion) feat: validar credenciales de usuario
+* 99fa1f5 feat: agregar modulo de autenticacion
+* 4159b1e chore: actualizar configuracion de seguridad
+* 7ae6a8e chore: agregar configuracion de desarrollo
+* 8c62a02 (main) chore: inicializar repositorio de auditoria

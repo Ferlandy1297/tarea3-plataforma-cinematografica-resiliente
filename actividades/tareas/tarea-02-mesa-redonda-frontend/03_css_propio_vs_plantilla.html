@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eje 3 - CSS propio vs. plantillas</title>
+
+    <!-- CSS propio: solo contiene las reglas necesarias para este componente -->
+    <style>
+        :root {
+            --espaciado-base: 1rem;
+            --radio: 8px;
+        }
+
+        .tarjeta {
+            max-width: 420px;
+            padding: var(--espaciado-base);
+            border: 1px solid #cccccc;
+            border-radius: var(--radio);
+            font-family: Arial, sans-serif;
+        }
+
+        .tarjeta__titulo {
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <article class="tarjeta">
+        <h1 class="tarjeta__titulo">Componente con CSS propio</h1>
+        <p>
+            Este ejemplo utiliza únicamente las reglas necesarias,
+            sin cargar una plantilla completa.
+        </p>
+    </article>
+
+    <!--
+        Puntos para explicar:
+        1. El CSS propio ofrece mayor control.
+        2. Se cargan únicamente los estilos necesarios.
+        3. Una plantilla grande puede incluir componentes que no se utilizan.
+        4. Sobrescribir estilos de terceros puede generar acoplamiento,
+           conflictos de especificidad y deuda técnica.
+    -->
+
+</body>
+</html>

@@ -1,0 +1,22 @@
+ORDEN DE USO DURANTE LA GRABACIÓN
+
+1. 01_divs_vs_semantica.html
+   Mostrar durante el Eje 1, después de explicar el árbol de accesibilidad
+   y antes de hablar del impacto en SEO.
+
+2. 02_validacion_nativa.html
+   Mostrar durante el Eje 2, cuando Erick mencione required, type="email"
+   y pattern.
+
+3. 03_css_propio_vs_plantilla.html
+   Mostrar durante el Eje 3, cuando Junior explique el control y las
+   variables de CSS propio.
+
+4. 04_css_en_head_y_fouc.html
+   Mostrar durante el Eje 4, después de explicar DOM, CSSOM y árbol de
+   renderizado.
+
+5. 04_estilos.css
+   Mantenerlo en la misma carpeta que el archivo del Eje 4.
+   Puede abrirse brevemente si desean señalar que el HTML carga el CSS
+   externo mediante link dentro del head.

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- UBICACIÓN CORRECTA: el navegador descubre el CSS dentro del head -->
+    <link rel="stylesheet" href="04_estilos.css">
+
+    <title>Eje 4 - CSS en head y fenómeno FOUC</title>
+</head>
+<body>
+
+    <main class="contenedor">
+        <h1>Arquitectura Frontend</h1>
+        <p>
+            El archivo CSS principal se declara en el head para que el navegador
+            pueda construir el CSSOM antes de pintar la interfaz.
+        </p>
+        <button type="button">Acción principal</button>
+    </main>
+
+    <!--
+        Puntos para explicar:
+        1. El navegador construye el DOM a partir del HTML.
+        2. El CSS se procesa para construir el CSSOM.
+        3. DOM + CSSOM forman el árbol de renderizado.
+        4. Si el CSS llega tarde, puede mostrarse contenido sin estilos.
+        5. Cuando llegan los estilos, el navegador recalcula y repinta.
+        6. Ese destello se conoce como FOUC.
+    -->
+
+</body>
+</html>

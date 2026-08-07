@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eje 2 - Validación nativa HTML5</title>
+</head>
+<body>
+
+    <h1>Formulario con validación nativa</h1>
+
+    <form>
+        <div>
+            <label for="correo">Correo electrónico:</label>
+            <input
+                id="correo"
+                name="correo"
+                type="email"
+                required
+            >
+        </div>
+
+        <br>
+
+        <div>
+            <label for="codigo">Código:</label>
+            <input
+                id="codigo"
+                name="codigo"
+                type="text"
+                pattern="[A-Z]{3}-[0-9]{4}"
+                placeholder="ABC-1234"
+                required
+            >
+        </div>
+
+        <br>
+
+        <button type="submit">Registrar</button>
+    </form>
+
+    <!--
+        Puntos para explicar:
+        1. required evita que el campo quede vacío.
+        2. type="email" valida una estructura básica de correo.
+        3. pattern exige tres letras mayúsculas, un guion y cuatro números.
+        4. Esta validación mejora la experiencia, pero no sustituye al backend.
+    -->
+
+</body>
+</html>

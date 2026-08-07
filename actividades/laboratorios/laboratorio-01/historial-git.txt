@@ -1,0 +1,6 @@
+*   edc5a85 (HEAD -> main) merge: resolver conflicto entre main y feature login
+|\  
+| * 039cccb (feature/login) feat: normalizar usuario en login
+* | 37bdbac fix: normalizar contrase├▒a en rama principal
+|/  
+* 15b52fc chore: preparar entorno inicial del laboratorio

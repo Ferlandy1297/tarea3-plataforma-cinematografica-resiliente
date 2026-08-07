@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eje 1 - Divs vs. Semántica HTML5</title>
+</head>
+<body>
+
+    <!-- EJEMPLO A: Estructura construida únicamente con div -->
+    <div class="encabezado">
+        <div class="menu">Menú principal</div>
+    </div>
+
+    <div class="contenido">
+        <div class="publicacion">
+            <h2>Arquitectura frontend</h2>
+            <p>Contenido del artículo...</p>
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- EJEMPLO B: Estructura con etiquetas semánticas HTML5 -->
+    <header>
+        <nav aria-label="Navegación principal">
+            Menú principal
+        </nav>
+    </header>
+
+    <main>
+        <article>
+            <h2>Arquitectura frontend</h2>
+            <p>Contenido del artículo...</p>
+        </article>
+    </main>
+
+</body>
+</html>

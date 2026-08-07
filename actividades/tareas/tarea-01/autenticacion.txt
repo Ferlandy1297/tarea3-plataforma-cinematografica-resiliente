@@ -1,0 +1,2 @@
+﻿Modulo inicial de autenticacion de usuarios
+Validacion de credenciales implementada

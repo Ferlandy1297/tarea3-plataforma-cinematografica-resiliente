@@ -1,0 +1,23 @@
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+}
+
+.contenedor {
+    max-width: 600px;
+    padding: 2rem;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+button {
+    padding: 0.75rem 1.25rem;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+}

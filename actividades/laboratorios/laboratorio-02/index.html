@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEPULSE | Tendencias de cine</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-content">
+            <div class="brand-block">
+                <span id="liveDataLabel" class="live-badge">Datos en tiempo real</span>
+                <h1>CINEPULSE</h1>
+                <p id="subtitleText">El cine que está marcando tendencia</p>
+            </div>
+
+            <div class="header-actions">
+                <button id="languageToggle" class="language-toggle" type="button" aria-label="Cambiar idioma a inglés">ES</button>
+
+                <div class="favorites-counter" aria-live="polite">
+                    <span aria-hidden="true">♥</span>
+                    <strong id="favoritesCount">0</strong>
+                    <span id="favoritesLabel">favoritos</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <section class="controls-section" aria-label="Filtros de películas">
+            <div class="search-box">
+                <label id="searchLabel" for="searchInput">Buscar</label>
+                <input type="search" id="searchInput" placeholder="Buscar película..." autocomplete="off">
+            </div>
+
+            <div id="filterBar" class="filter-bar" aria-label="Filtrar por género">
+                <button class="filter-chip active" type="button" data-filter-key="all">Todas</button>
+                <button class="filter-chip" type="button" data-filter-key="action">Acción</button>
+                <button class="filter-chip" type="button" data-filter-key="adventure">Aventura</button>
+                <button class="filter-chip" type="button" data-filter-key="animation">Animación</button>
+                <button class="filter-chip" type="button" data-filter-key="scienceFiction">Ciencia ficción</button>
+                <button class="filter-chip" type="button" data-filter-key="comedy">Comedia</button>
+                <button class="filter-chip" type="button" data-filter-key="drama">Drama</button>
+                <button class="filter-chip" type="button" data-filter-key="thriller">Suspenso</button>
+            </div>
+        </section>
+
+        <section id="statusArea" class="status-area" aria-live="polite">
+            <div id="loader" class="loader-panel">
+                <div class="spinner" aria-hidden="true"></div>
+                <p id="loadingText">Cargando cartelera...</p>
+            </div>
+        </section>
+
+        <p id="modeNotice" class="mode-notice" hidden>Modo local</p>
+
+        <section id="movieGrid" class="movie-grid" aria-label="Cartelera de películas"></section>
+    </main>
+
+    <dialog id="movieModal" class="movie-modal" aria-labelledby="modalTitle">
+        <div class="modal-content">
+            <button id="closeModal" class="modal-close" type="button" aria-label="Cerrar modal">×</button>
+            <div id="modalPoster" class="modal-poster"></div>
+            <div class="modal-info">
+                <p id="modalGenre" class="modal-genre"></p>
+                <h2 id="modalTitle"></h2>
+                <p id="modalMeta" class="modal-meta"></p>
+                <p id="modalOverview" class="modal-overview"></p>
+                <p id="modalVotes" class="modal-votes"></p>
+                <button id="modalCloseAction" class="modal-action" type="button">Cerrar</button>
+            </div>
+        </div>
+    </dialog>
+
+    <footer class="site-footer">
+        <p>CINEPULSE — <span id="academicProjectText">Laboratorio académico de Desarrollo Web</span></p>
+        <p id="providedByText">Datos proporcionados por TMDB.</p>
+        <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
